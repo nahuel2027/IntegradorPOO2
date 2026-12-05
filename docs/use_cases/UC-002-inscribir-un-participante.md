@@ -94,3 +94,7 @@ La misma persona no queda dos veces vigente en el mismo taller. La persona se re
 ### BR-004: La inscripción nace vigente
 
 Toda inscripción creada queda en estado vigente.
+
+### BR-005: Fecha límite
+
+Solo se inscribe si la fecha actual es menor o igual a la fecha límite de inscripción del taller.

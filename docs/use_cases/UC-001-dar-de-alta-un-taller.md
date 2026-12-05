@@ -18,8 +18,8 @@ _Ninguna — el bedel puede dar de alta un taller en cualquier momento._
 ## Main Success Scenario
 
 1. El bedel solicita dar de alta un taller.
-2. El sistema muestra el formulario de alta con nombre, fecha y cupo.
-3. El bedel ingresa el nombre, la fecha y el cupo del taller.
+2. El sistema muestra el formulario de alta con nombre, fecha, fecha límite de inscripción y cupo.
+3. El bedel ingresa el nombre, la fecha, la fecha límite de inscripción y el cupo del taller.
 4. El bedel confirma el alta.
 5. El sistema da de alta el taller en estado abierto y muestra la confirmación.
 
@@ -57,7 +57,7 @@ _Ninguna — el bedel puede dar de alta un taller en cualquier momento._
 
 ### BR-001: Datos obligatorios
 
-El nombre, la fecha y el cupo son obligatorios para dar de alta un taller. La fecha debe ser posterior a la fecha actual y se carga con formato dd/mm/aaaa. El cupo debe ser un número entero mayor que cero y menor o igual a cien.
+El nombre, la fecha, la fecha límite de inscripción y el cupo son obligatorios para dar de alta un taller. La fecha debe ser posterior a la fecha actual y ambas fechas se cargan con formato dd/mm/aaaa. La fecha límite debe ser posterior a hoy y no posterior a la fecha del taller. El cupo debe ser un número entero mayor que cero y menor o igual a cien.
 
 ### BR-002: Cupo mayor que cero
 

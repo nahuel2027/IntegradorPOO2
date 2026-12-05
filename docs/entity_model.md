@@ -16,8 +16,10 @@ Actividad de extensión con nombre, fecha y cupo que recibe inscripciones.
 | id | Identificador único del taller | Long | 19 | Primary Key, Sequence |
 | nombre | Nombre del taller | String | 100 | Not Null |
 | fecha | Fecha del taller | Date | - | Not Null |
+| fecha_limite_inscripcion | Última fecha para inscribirse | Date | - | Not Null |
 | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |
 | version | Versión para bloqueo optimista | Long | 19 | Not Null |
+| inscripciones_cerradas | Indica si ya no se reciben inscripciones | Boolean | - | Not Null, Default: false |
 
 ### INSCRIPCION
 
