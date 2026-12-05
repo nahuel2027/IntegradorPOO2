@@ -41,7 +41,9 @@ Esta convención reemplaza, en este proyecto, el hard gate en inglés del skill 
 
 ## Convenciones del código
 
-- Los paquetes se organizan por capas bajo `edu.unam.talleres`: `controlador`, `servicio`, `modelo`, `repositorio`, `dto` y, cuando corresponda, `configuracion`.
+- Los paquetes Java se organizan por capas bajo `edu.unam.talleres` (ver `docs/adr/ADR-005.md`): `controlador` recibe las solicitudes y coordina la presentación; `servicio` implementa los casos de uso; `modelo` contiene entidades, reglas de dominio y excepciones de dominio; `repositorio` declara el acceso a persistencia; `dto` contiene datos de entrada/salida entre capas; y `configuracion` reúne configuración e infraestructura compartida.
+- La dirección de dependencias es `controlador` → `servicio`/`dto`, `servicio` → `repositorio`/`modelo`/`dto` y `repositorio` → `modelo`. `modelo` no depende de Spring ni de JTE; `dto` no depende de otras capas. Evitar dependencias circulares y no introducir paquetes alternativos organizados por caso de uso.
+- Al reubicar clases, conservar sus nombres, firmas y comportamiento; actualizar imports y referencias de pruebas, configuración y plantillas sin cambiar reglas de negocio ni flujos.
 - Entidades JPA alineadas con Flyway (`snake_case`, secuencias, `allocationSize=1`); `ddl-auto=validate`; sin Lombok; reglas marcadas `// UC-XXX BR-YYY` en entidad o servicio, nunca en controlador ni plantilla.
 - Migraciones en `src/main/resources/db/migration` (`VNNN__descripcion_snake.sql`), una tabla por archivo; nunca editar una migración aplicada.
 - Esquema verificado contra H2 2.x: defaults de secuencia con `NEXT VALUE FOR`.
