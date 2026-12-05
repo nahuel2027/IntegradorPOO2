@@ -1,8 +1,10 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.repositorio;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 
+import edu.unam.talleres.modelo.Taller;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -12,6 +14,9 @@ import org.springframework.data.repository.query.Param;
 public interface TallerRepository extends JpaRepository<Taller, Long> {
 
     List<Taller> findAllByOrderByIdAsc();
+
+    @Query("select t from Taller t where t.inscripcionesCerradas = false and t.fechaLimiteInscripcion >= :hoy order by t.id asc")
+    List<Taller> findAbiertos(@Param("hoy") LocalDate hoy);
 
     // UC-002 A4: la inscripción decide sobre el taller actualizado; si otro
     // movimiento tocó el taller, la confirmación falla con bloqueo optimista.

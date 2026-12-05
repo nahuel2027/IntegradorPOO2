@@ -1,8 +1,12 @@
-package edu.unam.talleres.consultar;
+package edu.unam.talleres.controlador;
 
 import java.util.List;
+import java.util.Optional;
 
-import edu.unam.talleres.consultar.ConsultaService.ConsultaResultado;
+import edu.unam.talleres.dto.ConsultaFormulario;
+import edu.unam.talleres.dto.InscriptoOpcion;
+import edu.unam.talleres.servicio.ConsultaService;
+import edu.unam.talleres.servicio.ConsultaService.ConsultaResultado;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,12 +30,13 @@ public class ConsultaController {
                     new ConsultaFormulario(consultas.talleres(), "", null, List.of(), false));
             return "consultar/inscriptos";
         }
-        ConsultaResultado resultado = consultas.consulta(tallerId);
-        if (resultado == null) {
+        Optional<ConsultaResultado> resultado = consultas.consulta(tallerId);
+        if (resultado.isEmpty()) {
             return "redirect:/talleres";
         }
+        ConsultaResultado consulta = resultado.orElseThrow();
         model.addAttribute("formulario", new ConsultaFormulario(consultas.talleres(), tallerId.toString(),
-                resultado.tallerNombre(), resultado.inscriptos(), true));
+                consulta.tallerNombre(), consulta.inscriptos(), true));
         return "consultar/inscriptos";
     }
 }

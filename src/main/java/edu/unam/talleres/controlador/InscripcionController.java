@@ -1,5 +1,9 @@
-package edu.unam.talleres.inscribir;
+package edu.unam.talleres.controlador;
 
+import edu.unam.talleres.dto.FormularioInscripcion;
+import edu.unam.talleres.modelo.ConflictoConcurrenciaException;
+import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.servicio.InscripcionService;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,7 +26,7 @@ public class InscripcionController {
     @GetMapping("/nueva")
     public String formulario(Model model) {
         Object mensaje = model.getAttribute("mensaje");
-        model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleres(), "", "", "",
+        model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleresAbiertos(), "", "", "",
                 null, mensaje == null ? null : mensaje.toString()));
         return "inscribir/formulario";
     }
@@ -36,14 +40,13 @@ public class InscripcionController {
             redirect.addFlashAttribute("mensaje", "Participante inscripto.");
             return "redirect:/inscripciones/nueva";
         } catch (InscripcionException ex) {
-            model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleres(),
+            model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleresAbiertos(),
                     tallerId == null ? "" : tallerId, nombre, documento, ex.getMessage(), null));
             return "inscribir/formulario";
         } catch (ObjectOptimisticLockingFailureException ex) {
-            // UC-002 A4: el taller cambió durante la confirmación.
-            model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleres(),
+            model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleresAbiertos(),
                     tallerId == null ? "" : tallerId, nombre, documento,
-                    "El taller cambió y la inscripción no quedó hecha.", null));
+                    traducirConflicto(ex).getMessage(), null));
             return "inscribir/formulario";
         }
     }
@@ -54,5 +57,11 @@ public class InscripcionController {
         } catch (NumberFormatException | NullPointerException ex) {
             throw new InscripcionException("El taller es obligatorio.");
         }
+    }
+
+    private ConflictoConcurrenciaException traducirConflicto(
+            ObjectOptimisticLockingFailureException exception) {
+        return new ConflictoConcurrenciaException(
+                "El taller cambió y la inscripción no quedó hecha.");
     }
 }

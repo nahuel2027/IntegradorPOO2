@@ -1,4 +1,4 @@
-@param edu.unam.talleres.alta.FormularioAltaTaller formulario
+@param edu.unam.talleres.dto.FormularioAltaTaller formulario
 
 @template.layout.marco(
         contenido = @`
@@ -19,6 +19,10 @@
             <div class="mb-3">
                 <label class="form-label" for="fecha">Fecha</label>
                 <input class="form-control" id="fecha" name="fecha" type="text" placeholder="dd/mm/aaaa" value="${formulario.fecha()}"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="fechaLimite">Fecha límite de inscripción</label>
+                <input class="form-control" id="fechaLimite" name="fechaLimite" type="text" placeholder="dd/mm/aaaa" value="${formulario.fechaLimite()}"/>
             </div>
             <div class="mb-3">
                 <label class="form-label" for="cupo">Cupo</label>

@@ -1,4 +1,4 @@
-@param edu.unam.talleres.consultar.ConsultaFormulario formulario
+@param edu.unam.talleres.dto.ConsultaFormulario formulario
 
 @template.layout.marco(
         contenido = @`
@@ -19,6 +19,24 @@
             </div>
             <button class="btn btn-primary" type="submit">Consultar</button>
         </form>
+
+        @if(!formulario.talleres().isEmpty())
+        <h2 class="mt-4">Estado de inscripciones</h2>
+        <table class="table">
+            <tbody>
+            @for(var taller : formulario.talleres())
+                <tr>
+                    <td>${taller.nombre()}</td>
+                    <td>
+                        <form method="post" action="/talleres/${taller.id()}/cerrar">
+                            <button class="btn btn-outline-danger" type="submit">Cerrar inscripciones</button>
+                        </form>
+                    </td>
+                </tr>
+            @endfor
+            </tbody>
+        </table>
+        @endif
 
         @if(formulario.consultado())
         <h2 class="mt-4">Inscriptos de ${formulario.tallerNombre()}</h2>

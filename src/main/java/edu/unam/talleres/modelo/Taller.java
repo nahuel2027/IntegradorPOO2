@@ -1,9 +1,9 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.modelo;
 
 import java.time.LocalDate;
 
-import edu.unam.talleres.inscribir.Inscripcion;
-import edu.unam.talleres.inscribir.InscripcionException;
+import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.InscripcionException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -25,7 +25,13 @@ public class Taller {
 
     private LocalDate fecha;
 
+    @Column(nullable = false)
+    private LocalDate fechaLimiteInscripcion;
+
     private int cupo;
+
+    @Column(nullable = false)
+    private boolean inscripcionesCerradas;
 
     @Version
     private long version;
@@ -34,7 +40,7 @@ public class Taller {
     }
 
     // UC-001 BR-003: el taller nace abierto; no existe otro estado.
-    public Taller(String nombre, LocalDate fecha, int cupo) {
+    public Taller(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo, LocalDate hoy) {
         // UC-001 BR-001: el nombre, la fecha y el cupo son obligatorios.
         if (nombre == null || nombre.isBlank()) {
             throw new TallerException("El nombre es obligatorio.");
@@ -42,8 +48,16 @@ public class Taller {
         if (fecha == null) {
             throw new TallerException("La fecha es obligatoria.");
         }
-        if (!fecha.isAfter(LocalDate.now())) {
+        if (fechaLimiteInscripcion == null) {
+            throw new TallerException("La fecha límite de inscripción es obligatoria.");
+        }
+        if (!fecha.isAfter(hoy)) {
             throw new TallerException("La fecha debe ser posterior a la fecha actual.");
+        }
+        if (!hoy.isBefore(fechaLimiteInscripcion)
+                || fechaLimiteInscripcion.isAfter(fecha)) {
+            throw new TallerException(
+                    "La fecha límite debe ser posterior a hoy y no posterior a la fecha del taller.");
         }
         // UC-001 BR-002: el cupo es un entero mayor que cero y menor o igual a cien.
         if (cupo < 1 || cupo > 100) {
@@ -51,7 +65,9 @@ public class Taller {
         }
         this.nombre = nombre.strip();
         this.fecha = fecha;
+        this.fechaLimiteInscripcion = fechaLimiteInscripcion;
         this.cupo = cupo;
+        this.inscripcionesCerradas = false;
     }
 
     public Long getId() {
@@ -62,7 +78,23 @@ public class Taller {
         return nombre;
     }
 
-    public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado) {
+    public boolean inscripcionAbierta(LocalDate hoy) {
+        return !inscripcionesCerradas && !hoy.isAfter(fechaLimiteInscripcion);
+    }
+
+    public void cerrarInscripciones() {
+        this.inscripcionesCerradas = true;
+    }
+
+    public Inscripcion inscribir(String nombre, String documento, long vigentes,
+            boolean duplicado, LocalDate hoy) {
+        if (inscripcionesCerradas) {
+            throw new InscripcionException("Las inscripciones del taller están cerradas.");
+        }
+        // UC-002 BR-005: solo se inscribe hasta la fecha límite inclusive.
+        if (!inscripcionAbierta(hoy)) {
+            throw new InscripcionException("El plazo de inscripción venció.");
+        }
         // UC-002 BR-002: no se inscribe si las inscripciones vigentes ya cubren el cupo.
         if (vigentes >= this.cupo) {
             throw new InscripcionException("El taller ya no tiene lugar.");

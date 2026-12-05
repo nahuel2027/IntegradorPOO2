@@ -1,14 +1,18 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.controlador;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
+import edu.unam.talleres.dto.FormularioAltaTaller;
+import edu.unam.talleres.modelo.TallerException;
+import edu.unam.talleres.servicio.TallerService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -31,26 +35,43 @@ public class TallerController {
         Object mensaje = model.getAttribute("mensaje");
         FormularioAltaTaller formulario = FormularioAltaTaller.vacio();
         if (mensaje != null) {
-            formulario = new FormularioAltaTaller("", "", "", null, mensaje.toString());
+            formulario = new FormularioAltaTaller("", "", "", "", null, mensaje.toString());
         }
         model.addAttribute("formulario", formulario);
         return "alta/formulario";
     }
 
     @PostMapping
-    public String confirmar(@RequestParam String nombre, @RequestParam String fecha,
-            @RequestParam String cupo, Model model, RedirectAttributes redirect) {
+    public String confirmar(@RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String fecha,
+            @RequestParam(required = false) String fechaLimite,
+            @RequestParam(required = false) String cupo, Model model, RedirectAttributes redirect) {
         try {
-            talleres.darDeAlta(nombre, fecha(fecha), cupo(cupo));
+            talleres.darDeAlta(nombre, fecha(fecha), fechaLimite(fechaLimite), cupo(cupo));
             redirect.addFlashAttribute("mensaje", "Taller dado de alta.");
             return "redirect:/talleres/nuevo";
         } catch (TallerException ex) {
-            model.addAttribute("formulario", FormularioAltaTaller.conError(nombre, fecha, cupo, ex.getMessage()));
+            model.addAttribute("formulario", FormularioAltaTaller.conError(
+                    nombre, fecha, fechaLimite, cupo, ex.getMessage()));
             return "alta/formulario";
         }
     }
 
+    @PostMapping("/{tallerId}/cerrar")
+    public String cerrar(@PathVariable Long tallerId, RedirectAttributes redirect) {
+        try {
+            talleres.cerrarInscripciones(tallerId);
+            redirect.addFlashAttribute("mensaje", "Inscripciones cerradas.");
+        } catch (TallerException ex) {
+            redirect.addFlashAttribute("mensaje", ex.getMessage());
+        }
+        return "redirect:/talleres";
+    }
+
     private LocalDate fecha(String texto) {
+        if (texto == null || texto.isBlank()) {
+            throw new TallerException("La fecha es obligatoria.");
+        }
         try {
             return LocalDate.parse(texto.strip(), FORMATO_FECHA);
         } catch (DateTimeParseException ex) {
@@ -58,7 +79,22 @@ public class TallerController {
         }
     }
 
+    private LocalDate fechaLimite(String texto) {
+        if (texto == null || texto.isBlank()) {
+            throw new TallerException("La fecha límite de inscripción es obligatoria.");
+        }
+        try {
+            return LocalDate.parse(texto.strip(), FORMATO_FECHA);
+        } catch (DateTimeParseException ex) {
+            throw new TallerException(
+                    "La fecha límite se carga con formato dd/mm/aaaa.");
+        }
+    }
+
     private int cupo(String texto) {
+        if (texto == null || texto.isBlank()) {
+            throw new TallerException("El cupo es obligatorio.");
+        }
         try {
             return Integer.parseInt(texto.strip());
         } catch (NumberFormatException ex) {
