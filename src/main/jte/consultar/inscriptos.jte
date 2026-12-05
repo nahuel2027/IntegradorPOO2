@@ -28,7 +28,8 @@
                 <tr>
                     <td>${taller.nombre()}</td>
                     <td>
-                        <form method="post" action="/talleres/${taller.id()}/cerrar">
+                        <form method="post" action="/talleres/${taller.id()}/cerrar"
+                              onsubmit="return confirm('¿Confirma cerrar las inscripciones de este taller?')">
                             <button class="btn btn-outline-danger" type="submit">Cerrar inscripciones</button>
                         </form>
                     </td>
